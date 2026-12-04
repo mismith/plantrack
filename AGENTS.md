@@ -9,5 +9,6 @@
 - Deploy only this app: `npx -y firebase-tools@latest deploy --project firebase-mismith --config firebase.consolidated.json --only hosting,functions:plantrack`.
 - Shared database/Storage rules are managed in the consolidation workspace; do not deploy this repo's original root-level rules to the shared project.
 - Three prefixed functions replace the old entry trigger, sync endpoint, and resize extension; see `functions/RESIZE-MIGRATION.txt`.
-- Keep the source project intact until real sign-in, existing data, editing, photo upload, and thumbnail checks pass.
+- Owner sign-in, existing plants/photos, and editing passed; live upload, thumbnail, and activity-feed checks passed. The original Hosting site now uses the shared backend. Keep its source project while the original hostname is needed.
 - Do not commit user exports, OAuth secrets, credentials, or data backups. Firebase web configuration is public client configuration.
+- `firebase.cutover.json` updates only the original compatibility Hosting site; use it with its explicit source project ID, never for backend deployments.
