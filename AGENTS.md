@@ -12,3 +12,4 @@
 - Owner sign-in, existing plants/photos, and editing passed; live upload, thumbnail, and activity-feed checks passed. The original Hosting site now uses the shared backend. Keep its source project while the original hostname is needed.
 - Do not commit user exports, OAuth secrets, credentials, or data backups. Firebase web configuration is public client configuration.
 - `firebase.cutover.json` updates only the original compatibility Hosting site; use it with its explicit source project ID, never for backend deployments.
+- GitHub PRs run build/image checks. Main deploys both Hosting URLs with a dedicated, keyless identity restricted to this repository and main-branch push/manual events; functions remain an explicit deployment.
