@@ -6,7 +6,8 @@
     "dev:www": "vite --host",
     "dev:functions": "npm run --prefix functions/ dev",
     "dev": "npm-run-all --parallel 'emulate -- --export-on-exit' dev:www dev:functions",
-    "build": "vuedx-typecheck src && vite build"
+    "build": "vite build",
+    "typecheck:legacy": "vuedx-typecheck ."
   },
   "dependencies": {
     "@primer/css": "^19.1.1",

@@ -13,3 +13,5 @@
 - Do not commit user exports, OAuth secrets, credentials, or data backups. Firebase web configuration is public client configuration.
 - `firebase.cutover.json` updates only the original compatibility Hosting site; use it with its explicit source project ID, never for backend deployments.
 - GitHub PRs run build/image checks. Main deploys both Hosting URLs with a dedicated, keyless identity restricted to this repository and main-branch push/manual events; functions remain an explicit deployment.
+
+- `build` uses the original Vite compiler. The retired VueDX checker crashes with the supported Node toolchain; its original command remains available as `typecheck:legacy`, outside deployment. CI separately compiles/functions-tests the backend; verify frontend behavior in a browser.
