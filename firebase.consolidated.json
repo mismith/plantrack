@@ -1,0 +1,32 @@
+{
+  "hosting": {
+    "site": "mismith-plantrack",
+    "public": "dist",
+    "ignore": [
+      "firebase*.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "plantrack",
+      "runtime": "nodejs22",
+      "predeploy": "npm --prefix \"$RESOURCE_DIR\" run build",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "__tests__",
+        "resize-original-tests",
+        "*.log"
+      ]
+    }
+  ]
+}

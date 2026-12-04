@@ -1,0 +1,5 @@
+Resize implementation preserved from the deployed Firebase extension source, SHA256 3411018ea20b049581224888ea850c45c2a98378d1ed605c9d0f105d62d7bbab.
+Apache-2.0 notices remain in the source. Original test suite and fixtures are retained in resize-original-tests.
+Converted to a second-generation Storage trigger on Node 22, limited to /plantrack/users/*/attachments. Settings remain 300x300, thumbnails subfolder, original format, animation enabled, originals retained.
+Default environment settings are documented in src/resize/config.ts; optional overrides use the same extension parameter names.
+Build: npm ci && npm run build. Deploy from the repository root with firebase.consolidated.json.

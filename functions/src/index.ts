@@ -1,19 +1,21 @@
-import { initializeApp } from 'firebase-admin/app'
+import { requiresRole, requiresAPI } from 'firebase-functions/v2'
+import { getApp, getApps, initializeApp } from 'firebase-admin/app'
 import { getDatabase } from 'firebase-admin/database'
-import * as functions from 'firebase-functions'
+import { onValueWritten } from 'firebase-functions/v2/database'
+import { onRequest } from 'firebase-functions/v2/https'
 
-function isEmulator() {
-  return Boolean(process.env.FUNCTIONS_EMULATOR)
-}
+requiresRole('roles/firebasedatabase.admin')
+requiresRole('roles/storage.objectAdmin')
+requiresRole('roles/eventarc.eventReceiver')
+requiresRole('roles/run.invoker')
+requiresAPI('firebasedatabase.googleapis.com')
+requiresAPI('storage.googleapis.com')
 
-const app = initializeApp()
-if (isEmulator()) {
-  functions.app.setEmulatedAdminApp(app as any)
-}
+const app = getApps().length ? getApp() : initializeApp({ databaseURL: 'https://mismith.firebaseio.com', storageBucket: 'firebase-mismith.appspot.com' })
 const db = getDatabase(app)
 
 async function get(userId, collection, id) {
-  return (await db.ref(`/users/${userId}/${collection}/${id}`).get()).val()
+  return (await db.ref(`/plantrack/users/${userId}/${collection}/${id}`).get()).val()
 }
 const transforms = {
   async entry(userId, entry) {
@@ -85,18 +87,19 @@ const transforms = {
   },
 }
 
-export const entryModified = functions.database.ref('/users/{userId}/plants/{plantId}/entries/{entryId}')
-  .onWrite(async ({ after }, ctx) => {
+export const plantrackEntryModified = onValueWritten({
+  ref: '/plantrack/users/{userId}/plants/{plantId}/entries/{entryId}', instance: 'mismith', region: 'us-central1', cpu: 'gcf_gen1', maxInstances: 2,
+}, async ({ data: { after }, params }) => {
     // @TODO: debounce?
     const entry = after.val()
-    const { userId, plantId, entryId } = ctx.params
+    const { userId, plantId, entryId } = params
 
     const _entry = await transforms.entry(userId, { _plantId: plantId, ...entry })
 
-    await db.ref(`/users/${userId}/_entries/${entryId}`).set(_entry)
+    await db.ref(`/plantrack/users/${userId}/_entries/${entryId}`).set(_entry)
   })
 
-export const syncEntries = functions.https.onRequest(async (req, res) => {
+export const plantrackSyncEntries = onRequest({ region: 'us-central1', cpu: 'gcf_gen1', maxInstances: 2, invoker: 'public' }, async (req, res) => {
   const { userId } = req.query
   if (!userId) {
     res.status(400).send({ error: 'invalid query param: userId' })
@@ -105,7 +108,7 @@ export const syncEntries = functions.https.onRequest(async (req, res) => {
 
   const start = Date.now()
 
-  const plants = (await db.ref(`/users/${userId}/plants`).get()).val()
+  const plants = (await db.ref(`/plantrack/users/${userId}/plants`).get()).val()
   const _entries = {}
   await Promise.all(Object.entries(plants || {}).map(async ([plantId, plant]: [any, any]) => {
     await Promise.all(Object.entries(plant?.entries || {}).map(async ([entryId, entry]: [any, any]) => {
@@ -113,8 +116,10 @@ export const syncEntries = functions.https.onRequest(async (req, res) => {
     }))
   }))
 
-  await db.ref(`/users/${userId}/_entries`).set(_entries)
+  await db.ref(`/plantrack/users/${userId}/_entries`).set(_entries)
 
   const elapsed = Date.now() - start
   res.send({ count: Object.keys(_entries).length, elapsed })
 })
+
+export { generateResizedImage as plantrackResizeImages } from './resize'

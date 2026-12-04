@@ -6,17 +6,18 @@ import 'firebase/storage'
 
 export { firebase }
 export const config = {
-  apiKey: 'AIzaSyDvmckvDo8aydVkAXLJ5kkoyLiCmQGot34',
-  authDomain: 'plantrack-app.firebaseapp.com',
-  projectId: 'plantrack-app',
-  storageBucket: 'plantrack-app.appspot.com',
-  messagingSenderId: '565377422033',
-  appId: '1:565377422033:web:0503f8e5c07078c185ebf0',
-  measurementId: 'G-R5HSP2WMFM'
+  apiKey: 'AIzaSyBS0BG6UMr_sfYHr0-CjCcKxMKwcOcCJKw',
+  authDomain: 'mismith.firebaseapp.com',
+  projectId: 'firebase-mismith',
+  databaseURL: 'https://mismith.firebaseio.com',
+  storageBucket: 'firebase-mismith.appspot.com',
+  messagingSenderId: '668345313266',
+  appId: '1:668345313266:web:87c15ac57100ece8c26d6b'
 }
 export const app = firebase.initializeApp(config)
 
 export const auth = firebase.auth()
+auth.tenantId = 'plantrack-xwp5r'
 
 export const { ServerValue } = firebase.database
 export const database = app.database()
@@ -44,7 +45,7 @@ export function useUser() {
 }
 
 export function getUserRefPath(path: string, user = auth.currentUser) {
-  return `/users/${user?.uid}/${path.replace(/^\/+/, '/')}`
+  return `/plantrack/users/${user?.uid}/${path.replace(/^\/+/, '/')}`
 }
 
 export function toKeyFieldArray<T extends object>(obj: Record<string, T>, theKeyField = keyField): T[] {
