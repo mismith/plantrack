@@ -9,9 +9,9 @@
 - Deploy only this app: `npx -y firebase-tools@latest deploy --project firebase-mismith --config firebase.consolidated.json --only hosting,functions:plantrack`.
 - Shared database/Storage rules are managed in the consolidation workspace; do not deploy this repo's original root-level rules to the shared project.
 - Three prefixed functions replace the old entry trigger, sync endpoint, and resize extension; see `functions/RESIZE-MIGRATION.txt`.
-- Owner sign-in, existing plants/photos, and editing passed; live upload, thumbnail, and activity-feed checks passed. The original Hosting site now uses the shared backend. Keep its source project while the original hostname is needed.
+- Owner sign-in, existing plants/photos, and editing passed; live upload, thumbnail, and activity-feed checks passed. The archived app lives at `mismith-plantrack.web.app`; the original project is retired after final backup verification.
 - Do not commit user exports, OAuth secrets, credentials, or data backups. Firebase web configuration is public client configuration.
-- `firebase.cutover.json` updates only the original compatibility Hosting site; use it with its explicit source project ID, never for backend deployments.
-- GitHub PRs run build/image checks. Main deploys both Hosting URLs with a dedicated, keyless identity restricted to this repository and main-branch push/manual events; functions remain an explicit deployment.
+- `firebase.cutover.json` is retained only as migration history. Do not deploy to the retired `plantrack-app` project.
+- GitHub PRs run build/image checks. Main deploys only the consolidated Hosting URL with a dedicated, keyless identity restricted to this repository and main-branch push/manual events; functions remain an explicit deployment.
 
 - `build` uses the original Vite compiler. The retired VueDX checker crashes with the supported Node toolchain; its original command remains available as `typecheck:legacy`, outside deployment. CI separately compiles/functions-tests the backend; verify frontend behavior in a browser.

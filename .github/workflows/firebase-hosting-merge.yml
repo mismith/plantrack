@@ -30,5 +30,3 @@ jobs:
           service_account: github-plantrack@firebase-mismith.iam.gserviceaccount.com
       - name: Deploy consolidated site
         run: npx -y firebase-tools@15.38.1 deploy --project firebase-mismith --config firebase.consolidated.json --only hosting --non-interactive
-      - name: Keep original hostname in sync
-        run: npx -y firebase-tools@15.38.1 deploy --project plantrack-app --config firebase.cutover.json --only hosting --non-interactive
